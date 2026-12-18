@@ -1,4 +1,5 @@
 ﻿using RestWithASPNET10.Data.DTO.V1;
+using RestWithASPNET10.Hyppermedia.Utils;
 
 namespace RestWithASPNET10.Services
 {
@@ -11,5 +12,7 @@ namespace RestWithASPNET10.Services
         void Delete(long id);
         PersonDTO Disable(long id);
         List<PersonDTO> FindByName(string firstName, string lastName);
+        PagedSearchDTO<PersonDTO> FindWithPagedSearch(string name, string sortDirection, int pageSize, int page);
+
     }
 }
