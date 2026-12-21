@@ -1,13 +1,12 @@
-﻿//using Microsoft.AspNetCore.Cors;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RestWithASPNET10.Data.DTO.V1;
+using RestWithASPNET10.Hyppermedia.Utils;
 using RestWithASPNET10.Services;
 
 namespace RestWithASPNET10.Controllers.V1
 {
     [ApiController]
     [Route("api/[controller]/v1")]
-    //[EnableCors("LocalPolicy")]
     public class PersonController : ControllerBase
     {
         private readonly IPersonServices _personService;
@@ -19,22 +18,20 @@ namespace RestWithASPNET10.Controllers.V1
             _logger = logger;
         }
 
-        [HttpGet]
-        [ProducesResponseType(200, Type = typeof(List<PersonDTO>))]
+        [HttpGet("{sortDirection}/{pageSize}/{page}")]
+        [ProducesResponseType(200, Type = typeof(PagedSearchDTO<PersonDTO>))]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
-        //[EnableCors("LocalPolicy")]
-        public IActionResult Get()
+        public IActionResult Get([FromQuery] string name, string sortDirection, int pageSize, int page)
         {
-            _logger.LogInformation("Getting all persons");
-            return Ok(_personService.FindAll());
+            _logger.LogInformation("Fetching persons with pagination");
+            return Ok(_personService.FindWithPagedSearch(name, sortDirection, pageSize, page));
         }
 
         [HttpGet("find-by-name")]
         [ProducesResponseType(200, Type = typeof(List<PersonDTO>))]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
-        //[EnableCors("LocalPolicy")]
         public IActionResult GetByName([FromQuery] string firstName, [FromQuery] string lastName)
         {
             _logger.LogInformation("Getting persons by name");
@@ -61,7 +58,6 @@ namespace RestWithASPNET10.Controllers.V1
         [ProducesResponseType(200, Type = typeof(PersonDTO))]
         [ProducesResponseType(400)]
         [ProducesResponseType(401)]
-        //[EnableCors("MultipleOriginPolicy")]
         public IActionResult Post([FromBody] PersonDTO person)
         {
             _logger.LogInformation("Creating new person");
